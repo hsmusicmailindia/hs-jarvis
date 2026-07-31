@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import '../models/song.dart';
 import '../models/song_practice_result.dart';
 import '../services/pitch_service.dart';
+import '../services/scoring_engine.dart';
 import '../services/song_analysis_service.dart';
 import '../theme/app_theme.dart';
 
@@ -22,6 +23,9 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   final AudioPlayer _player = AudioPlayer();
   final PitchService _pitchService = PitchService();
   final SongAnalysisService _analysis = SongAnalysisService();
+  late final ScoringEngine _scoring = ScoringEngine(
+    timeline: SongAnalysisService.timeline,
+  );
 
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<PlayerState>? _stateSub;
@@ -32,14 +36,12 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   PitchData? _pitch;
   bool _loading = true;
   bool _practising = false;
+  bool _scoringEnabled = true;
   String? _error;
 
   int _activeIndex = -1;
-  final Map<int, double> _bestAccuracy = {};
-  final Map<int, bool> _segmentHit = {};
   int _correct = 0;
   int _missed = 0;
-  final List<double> _accuracySamples = [];
 
   SongNoteEvent? get _target => _analysis.eventAt(_position);
 
@@ -79,49 +81,42 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   void _onPitch(PitchData pitch) {
     if (!mounted) return;
     _pitch = pitch;
-    if (_practising && _target != null && pitch.frequency > 0) {
-      final accuracy = _analysis.liveAccuracy(
-        sungFrequency: pitch.frequency,
-        targetNote: _target!.note,
-      );
-      _accuracySamples.add(accuracy);
+    if (_practising && _scoringEnabled && _target != null && pitch.frequency > 0) {
       final index = _analysis.eventIndexAt(_position);
       if (index >= 0) {
-        final previous = _bestAccuracy[index] ?? 0;
-        if (accuracy > previous) _bestAccuracy[index] = accuracy;
-        if (_analysis.isCorrect(
-          sungFrequency: pitch.frequency,
-          targetNote: _target!.note,
-        )) {
-          _segmentHit[index] = true;
-        }
+        _scoring.addSample(
+          segmentIndex: index,
+          position: _position,
+          frequency: pitch.frequency,
+          detectorAccuracy: pitch.accuracy,
+          stability: pitch.stability,
+          analysis: _analysis,
+        );
       }
     }
     setState(() {});
   }
 
   void _finaliseSegment(int index) {
-    if (_segmentHit.containsKey(index)) return;
-    _segmentHit[index] = false;
+    if (index < 0 || index >= SongAnalysisService.timeline.length) return;
+    _scoring.finalizeSegment(index);
+    _correct = _scoring.correctCompleted;
+    _missed = _scoring.missedCompleted;
   }
 
   void _recalculateCounts() {
-    _correct = 0;
-    _missed = 0;
-    for (var i = 0; i < SongAnalysisService.timeline.length; i++) {
-      if (_segmentHit[i] == true) {
-        _correct++;
-      } else if (_segmentHit.containsKey(i)) {
-        _missed++;
-      }
-    }
+    _correct = _scoring.correctCompleted;
+    _missed = _scoring.missedCompleted;
   }
 
   Future<void> _startPractice() async {
     if (_loading || _error != null) return;
-    _bestAccuracy.clear();
-    _segmentHit.clear();
-    _accuracySamples.clear();
+
+    final mode = await _showHeadphoneCheck();
+    if (mode == null || !mounted) return;
+
+    _scoringEnabled = mode;
+    _scoring.reset();
     _correct = 0;
     _missed = 0;
     _activeIndex = 0;
@@ -144,6 +139,38 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
     await _player.play();
   }
 
+  Future<bool?> _showHeadphoneCheck() {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.headphones_rounded, color: AppColors.brightRed),
+            SizedBox(width: 10),
+            Expanded(child: Text('Accurate scoring check')),
+          ],
+        ),
+        content: const Text(
+          'Phone speaker ki guide tone microphone me capture ho sakti hai. '
+          'Verified score ke liye wired ya Bluetooth headphones zaroor use karein.',
+          style: TextStyle(height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Practice without score'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.check_rounded),
+            label: const Text('Headphones connected'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _togglePause() async {
     if (_player.playing) {
       await _player.pause();
@@ -158,27 +185,22 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
     if (_activeIndex >= 0) _finaliseSegment(_activeIndex);
     await _player.pause();
     await _pitchService.stop();
-    _recalculateCounts();
-    final average = _accuracySamples.isEmpty
-        ? 0.0
-        : _accuracySamples.reduce((a, b) => a + b) / _accuracySamples.length;
-    final ordered = _bestAccuracy.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final best = ordered.isEmpty
-        ? '--'
-        : SongAnalysisService.timeline[ordered.first.key].note;
-    final weak = ordered.isEmpty
-        ? '--'
-        : SongAnalysisService.timeline[ordered.last.key].note;
-    final result = SongPracticeResult(
-      correctNotes: _correct,
-      missedNotes: _missed,
-      averageAccuracy: average,
-      bestNote: best,
-      weakestNote: weak,
-    );
     if (!mounted) return;
     setState(() => _practising = false);
+
+    if (!_scoringEnabled) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => const _UnscoredResultSheet(),
+      );
+      return;
+    }
+
+    final result = _scoring.buildResult();
+    _correct = result.correctNotes;
+    _missed = result.missedNotes;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -188,6 +210,7 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   }
 
   double get _liveAccuracy {
+    if (!_scoringEnabled) return 0;
     final target = _target;
     final pitch = _pitch;
     if (target == null || pitch == null) return 0;
@@ -200,7 +223,8 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   String get _feedback {
     final target = _target;
     final pitch = _pitch;
-    if (!_practising) return 'Headphones lagakar guided exercise start karein.';
+    if (!_practising) return 'Headphones lagakar verified practice start karein.';
+    if (!_scoringEnabled) return 'Practice-only mode: live score save nahi hoga.';
     if (target == null || pitch == null || pitch.frequency <= 0) {
       return 'Target note suniye aur clear voice me repeat karein.';
     }
@@ -248,6 +272,10 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                     children: [
                       _HeroCard(practising: _practising, song: widget.song),
+                      if (_practising) ...[
+                        const SizedBox(height: 10),
+                        _ScoringModeBanner(enabled: _scoringEnabled),
+                      ],
                       const SizedBox(height: 18),
                       _TimelineCard(
                         progress: progress,
@@ -266,9 +294,9 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(child: _MetricCard(label: 'ACCURACY', value: '${_liveAccuracy.round()}%')),
+                          Expanded(child: _MetricCard(label: 'ACCURACY', value: _scoringEnabled ? '${_liveAccuracy.round()}%' : 'OFF')),
                           const SizedBox(width: 12),
-                          Expanded(child: _MetricCard(label: 'CORRECT / MISSED', value: '$_correct / $_missed')),
+                          Expanded(child: _MetricCard(label: 'CORRECT / MISSED', value: _scoringEnabled ? '$_correct / $_missed' : '-- / --')),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -419,6 +447,116 @@ class _CoachCard extends StatelessWidget {
   );
 }
 
+
+class _ScoringModeBanner extends StatelessWidget {
+  const _ScoringModeBanner({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: enabled
+            ? Colors.green.withValues(alpha: 0.10)
+            : Colors.orange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: enabled
+              ? Colors.green.withValues(alpha: 0.35)
+              : Colors.orange.withValues(alpha: 0.38),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            enabled ? Icons.verified_rounded : Icons.warning_amber_rounded,
+            size: 19,
+            color: enabled ? Colors.green : Colors.orange,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              enabled
+                  ? 'Verified scoring mode • headphones confirmed'
+                  : 'Practice-only mode • score disabled',
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnscoredResultSheet extends StatelessWidget {
+  const _UnscoredResultSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        22,
+        18,
+        22,
+        22 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 22),
+          const Icon(
+            Icons.headphones_rounded,
+            color: AppColors.brightRed,
+            size: 48,
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Practice Completed',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Is attempt ka score generate nahi kiya gaya, kyunki practice '
+            'without headphones mode me chalayi gayi thi. Accurate result ke '
+            'liye headphones connect karke dobara try karein.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Done'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ResultSheet extends StatelessWidget {
   const _ResultSheet({required this.result});
   final SongPracticeResult result;
@@ -433,17 +571,23 @@ class _ResultSheet extends StatelessWidget {
         const Text('Practice Report', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         Text('${result.overallScore.round()}%', style: const TextStyle(color: AppColors.brightRed, fontSize: 46, fontWeight: FontWeight.w900)),
-        const Text('Overall performance', style: TextStyle(color: AppColors.textSecondary)),
+        Text('Grade ${result.grade} • confidence ${result.confidenceScore.round()}%', style: const TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 18),
         Row(children: [
-          Expanded(child: _ResultItem(label: 'Correct', value: '${result.correctNotes}')),
-          Expanded(child: _ResultItem(label: 'Missed', value: '${result.missedNotes}')),
-          Expanded(child: _ResultItem(label: 'Accuracy', value: '${result.averageAccuracy.round()}%')),
+          Expanded(child: _ResultItem(label: 'Pitch', value: '${result.averageAccuracy.round()}%')),
+          Expanded(child: _ResultItem(label: 'Stability', value: '${result.stabilityScore.round()}%')),
+          Expanded(child: _ResultItem(label: 'Sustain', value: '${result.sustainScore.round()}%')),
         ]),
         const SizedBox(height: 12),
         Row(children: [
+          Expanded(child: _ResultItem(label: 'Correct', value: '${result.correctNotes}')),
+          Expanded(child: _ResultItem(label: 'Missed', value: '${result.missedNotes}')),
           Expanded(child: _ResultItem(label: 'Best note', value: result.bestNote)),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
           Expanded(child: _ResultItem(label: 'Needs work', value: result.weakestNote)),
+          Expanded(child: _ResultItem(label: 'Grade', value: result.grade)),
         ]),
         const SizedBox(height: 20),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))),
