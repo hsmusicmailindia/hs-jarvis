@@ -1,0 +1,16 @@
+HS MUSIC AI - Song Practice Repair
+
+Fixed:
+- Added SongNoteEvent model.
+- Added 16-second C-major target timeline.
+- Added eventAt() and eventIndexAt().
+- Added centsDifference(), liveAccuracy(), and isCorrect().
+- Synchronized SongPracticeResult construction.
+- Added small async/lifecycle safety fixes in SongPracticeScreen.
+
+Recommended first run:
+1. flutter clean
+2. flutter pub get
+3. flutter run
+
+This package excludes generated build and cache folders so Flutter can recreate them cleanly.
