@@ -1,0 +1,21 @@
+HS MUSIC AI — Phase 9 Cloud AI mobile verification
+
+1. Home > HS MUSIC Cloud AI opens without error.
+2. Account tab shows the correct login/account state.
+3. Manage account opens the existing Student Account screen.
+4. Backup tab: Save device backup / Back up now shows a success message.
+5. Auto backup switch turns off and on and stays selected after reopening.
+6. Devices tab shows this phone; rename it and confirm the new name remains.
+7. Premium tab lets you select Monthly and Yearly plans.
+8. Start the 7-day trial while signed in; confirm Premium trial is shown.
+9. Close and reopen the app; trial, selected plan and device name remain.
+10. No red overflow stripe, frozen button, crash or unexpected audio issue.
+
+Cloud-only test (after Supabase URL/key and both SQL files are configured):
+11. Sign in to a secure cloud account and run Back up now.
+12. On another phone, use the same account and Restore from cloud.
+13. Confirm practice, studio, learning, community and business data returns.
+14. If both phones changed, confirm the app asks which backup to keep.
+
+Note: Paid checkout becomes live only after Google Play/App Store billing and
+server-side purchase verification are configured for the release build.

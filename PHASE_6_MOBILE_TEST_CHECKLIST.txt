@@ -1,0 +1,38 @@
+HS MUSIC AI — PHASE 6 MOBILE TEST CHECKLIST
+
+TERMINAL
+1. Replace the old project folder with the extracted hs_music_ai folder.
+2. Open PowerShell inside the project folder.
+3. Run:
+   flutter clean
+   flutter pub get
+   flutter run
+
+MOBILE CHECKS
+1. Open Home and scroll to HS MUSIC Learning.
+2. Tap HS MUSIC Learning. Confirm these five tabs are visible:
+   Courses, Lessons, Exercises, Homework, Assignments.
+3. COURSES: confirm course cards open and the recommended course is shown.
+4. Enroll in one course. Open Lessons and confirm Lesson 1 is available while
+   the next lesson is locked.
+5. Open Lesson 1, bookmark it and mark it complete.
+6. Confirm Lesson 2 unlocks and the progress value increases.
+7. EXERCISES: complete the exercise for Lesson 1, then reopen it once.
+8. HOMEWORK: confirm new homework appears after completing the lesson. Add a
+   short note and complete it. Confirm there is no crash and the reward appears.
+9. Close the app completely, reopen it and confirm course progress, exercise,
+   bookmark and homework state are still saved.
+10. TEACHER ASSIGNMENTS: if Teacher Hub contains a lesson plan, confirm it
+    appears here. Start it, add a submission note and submit it.
+11. Open Artist/Artist Score and confirm the completed homework activity is
+    reflected once, without duplicate rewards.
+12. Quickly check Home, Practice, Progress, Artist and Studios to confirm the
+    existing app sections still open normally.
+
+PASS CONDITION
+- No red error screen, freeze or crash.
+- Text is readable and no important button is cut off.
+- Back button works on the HS MUSIC Learning screen.
+- Progress and completed work remain saved after app restart.
+
+After all checks pass, reply: SAB THEEK HAI

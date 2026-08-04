@@ -1,0 +1,59 @@
+HS MUSIC AI — PHASE 5 MOBILE TEST CHECKLIST
+
+TERMINAL
+1. Keep a backup of the old hs_music_ai folder.
+2. Extract this ZIP and replace the complete old project folder. Do not merge
+   random individual files.
+3. Open PowerShell inside hs_music_ai.
+4. Run: flutter clean
+5. Run: flutter pub get
+6. Run: flutter run
+
+If flutter clean says .dart_tool is in use, stop flutter run, close the app and
+IDE terminals, then run flutter clean again.
+
+MOBILE CHECKS
+1. HOME
+   - Artist Score AI card is visible.
+   - Tapping it opens HS Artist Score AI without crash.
+
+2. BOTTOM ARTIST TAB
+   - Tap Artist in bottom navigation.
+   - HS Artist Score AI opens.
+   - Five tabs are visible and horizontally scroll/swipe correctly:
+     Artist Score, Voice DNA Pro, AI Coach, Analyzer, Report Card.
+
+3. ARTIST SCORE
+   - Score, rank, score pillars and progress bars appear.
+   - Open verified score records and return normally.
+
+4. VOICE DNA PRO
+   - Existing Vocal AI sessions show range, scale and vocal metrics.
+   - If it says Awaiting Baseline, complete one Vocal AI session and return.
+   - The new session updates Voice DNA without restarting the app.
+
+5. AI COACH + PRACTICE GENERATOR
+   - Personal focus and next milestone appear.
+   - Select 10, 20 and 30-minute plans.
+   - Exercise minutes add up to the selected total.
+   - Regenerate button shows a success message.
+   - Restart the app and confirm the selected plan remains saved.
+
+6. PERFORMANCE ANALYZER
+   - Readiness and consistency appear.
+   - Recent/previous comparisons do not show layout overflow.
+   - With fewer sessions, Building baseline appears without crash.
+
+7. SINGING REPORT CARD
+   - Tap Generate & save fresh report card.
+   - Grade, overall score, six skill rows and coach summary appear.
+   - Saved report count increases.
+   - Restart the app and confirm the report card remains saved.
+
+8. FINAL UI CHECK
+   - Back button works from Home card.
+   - Tabs and pages scroll smoothly.
+   - No red error screen, text overflow, freeze or crash.
+   - Existing Practice, Studios, Progress and Home features still open.
+
+When every check passes, report: SAB THEEK HAI.

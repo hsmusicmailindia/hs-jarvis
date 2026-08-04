@@ -1,0 +1,48 @@
+HS MUSIC AI — PHASE 8 MOBILE TEST CHECKLIST
+
+TERMINAL
+1. Extract HS8.zip directly inside Documents or C:\hs8 to keep the path short.
+2. Open PowerShell inside the extracted hs_music_ai folder.
+3. Run:
+   flutter clean
+   flutter pub get
+   flutter run
+
+MOBILE CHECKS
+1. Open Home, scroll down and tap HS MUSIC Business.
+2. Confirm these five tabs are visible:
+   Student ERP, Teachers, Parents, Certificates, Payments.
+3. STUDENT ERP: tap Add student. Enter a name, course, branch, monthly fee and
+   fee due day. Save and confirm a unique HS admission number appears.
+4. Tap Admission and ID card once. Confirm the phone share sheet opens, then
+   return to the app without sharing if you prefer.
+5. Change the student status to On hold, then back to Active.
+6. TEACHERS: confirm live batch/student/lesson/attendance values display. Tap
+   Open hub and confirm Teacher Hub opens normally, then return.
+7. PARENTS: confirm live parent profile/goals/check-in values display. Tap Open
+   hub and confirm Parent Hub opens normally, then return.
+8. CERTIFICATES: tap Issue, select the student, enter achievement and verifier,
+   then save. Confirm a unique HSM certificate number and Verified status show.
+9. Tap Share on the certificate and confirm the phone share sheet opens. Return
+   and test Revoke, then Restore.
+10. PAYMENTS: tap New invoice, select the student, verify amount/due date and
+    save. Confirm the invoice appears with Due status.
+11. Tap Record payment. First record a smaller partial amount and confirm Part
+    paid plus the remaining balance. Then record the remaining amount and
+    confirm Paid status and zero balance.
+12. Tap the receipt Share icon and confirm receipt number, student and amount
+    are available in the phone share sheet.
+13. Close the app completely, reopen it and confirm student, certificate,
+    invoice and receipt records remain saved.
+14. Quickly open Community, Learning, Studios, Progress and Artist to confirm
+    existing modules still work normally.
+
+PASS CONDITION
+- No red error screen, freeze or crash.
+- All five Business tabs open and text/buttons are readable.
+- Admission, certificate and receipt share sheets open correctly.
+- Payment cannot exceed the invoice balance.
+- Saved Business records remain after app restart.
+- Back button works from Business, Teacher Hub and Parent Hub.
+
+After all checks pass, reply: SAB THEEK HAI
