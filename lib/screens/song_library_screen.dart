@@ -24,7 +24,8 @@ class _SongLibraryScreenState extends State<SongLibraryScreen> {
     return _repository.getAll().where((song) {
       final difficultyMatches =
           _selectedDifficulty == null || song.difficulty == _selectedDifficulty;
-      final queryMatches = query.isEmpty ||
+      final queryMatches =
+          query.isEmpty ||
           song.title.toLowerCase().contains(query) ||
           song.subtitle.toLowerCase().contains(query) ||
           song.scale.toLowerCase().contains(query);
@@ -110,7 +111,8 @@ class _SongLibraryScreenState extends State<SongLibraryScreen> {
                           SongDifficulty.advanced => 'Advanced',
                         },
                         selected: _selectedDifficulty == difficulty,
-                        onTap: () => setState(() => _selectedDifficulty = difficulty),
+                        onTap: () =>
+                            setState(() => _selectedDifficulty = difficulty),
                       ),
                     ),
                   ),
@@ -137,7 +139,9 @@ class _SongLibraryScreenState extends State<SongLibraryScreen> {
                     song: song,
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => SongDetailsScreen(song: song)),
+                      MaterialPageRoute(
+                        builder: (_) => SongDetailsScreen(song: song),
+                      ),
                     ),
                   ),
                 ),
@@ -150,7 +154,11 @@ class _SongLibraryScreenState extends State<SongLibraryScreen> {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -164,7 +172,9 @@ class _FilterChip extends StatelessWidget {
       onSelected: (_) => onTap(),
       selectedColor: AppColors.primaryRed,
       backgroundColor: AppColors.surface,
-      side: BorderSide(color: selected ? AppColors.primaryRed : AppColors.border),
+      side: BorderSide(
+        color: selected ? AppColors.primaryRed : AppColors.border,
+      ),
       labelStyle: TextStyle(
         color: selected ? Colors.white : AppColors.textSecondary,
         fontWeight: FontWeight.w700,
@@ -187,11 +197,21 @@ class _EmptyState extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(Icons.search_off_rounded, size: 42, color: AppColors.textSecondary),
+          Icon(
+            Icons.search_off_rounded,
+            size: 42,
+            color: AppColors.textSecondary,
+          ),
           SizedBox(height: 12),
-          Text('No matching exercises', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            'No matching exercises',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
           SizedBox(height: 6),
-          Text('Search ya filter change karke dobara try karein.', textAlign: TextAlign.center),
+          Text(
+            'Search ya filter change karke dobara try karein.',
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );

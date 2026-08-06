@@ -81,7 +81,10 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   void _onPitch(PitchData pitch) {
     if (!mounted) return;
     _pitch = pitch;
-    if (_practising && _scoringEnabled && _target != null && pitch.frequency > 0) {
+    if (_practising &&
+        _scoringEnabled &&
+        _target != null &&
+        pitch.frequency > 0) {
       final index = _analysis.eventIndexAt(_position);
       if (index >= 0) {
         _scoring.addSample(
@@ -223,8 +226,10 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
   String get _feedback {
     final target = _target;
     final pitch = _pitch;
-    if (!_practising) return 'Headphones lagakar verified practice start karein.';
-    if (!_scoringEnabled) return 'Practice-only mode: live score save nahi hoga.';
+    if (!_practising)
+      return 'Headphones lagakar verified practice start karein.';
+    if (!_scoringEnabled)
+      return 'Practice-only mode: live score save nahi hoga.';
     if (target == null || pitch == null || pitch.frequency <= 0) {
       return 'Target note suniye aur clear voice me repeat karein.';
     }
@@ -257,85 +262,111 @@ class _SongPracticeScreenState extends State<SongPracticeScreen> {
     _recalculateCounts();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.song.title),
-      ),
+      appBar: AppBar(title: Text(widget.song.title)),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(_error!, textAlign: TextAlign.center),
-                  ))
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(_error!, textAlign: TextAlign.center),
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                children: [
+                  _HeroCard(practising: _practising, song: widget.song),
+                  if (_practising) ...[
+                    const SizedBox(height: 10),
+                    _ScoringModeBanner(enabled: _scoringEnabled),
+                  ],
+                  const SizedBox(height: 18),
+                  _TimelineCard(
+                    progress: progress,
+                    position: _position,
+                    duration: _duration,
+                    target: target,
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
                     children: [
-                      _HeroCard(practising: _practising, song: widget.song),
-                      if (_practising) ...[
-                        const SizedBox(height: 10),
-                        _ScoringModeBanner(enabled: _scoringEnabled),
-                      ],
-                      const SizedBox(height: 18),
-                      _TimelineCard(
-                        progress: progress,
-                        position: _position,
-                        duration: _duration,
-                        target: target,
+                      Expanded(
+                        child: _MetricCard(label: 'TARGET', value: target),
                       ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(child: _MetricCard(label: 'TARGET', value: target)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _MetricCard(label: 'YOU SANG', value: sung)),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(child: _MetricCard(label: 'ACCURACY', value: _scoringEnabled ? '${_liveAccuracy.round()}%' : 'OFF')),
-                          const SizedBox(width: 12),
-                          Expanded(child: _MetricCard(label: 'CORRECT / MISSED', value: _scoringEnabled ? '$_correct / $_missed' : '-- / --')),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _CoachCard(message: _feedback),
-                      const SizedBox(height: 18),
-                      if (!_practising)
-                        FilledButton.icon(
-                          onPressed: _startPractice,
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Start Song Practice'),
-                        )
-                      else
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _togglePause,
-                                icon: Icon(_player.playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                                label: Text(_player.playing ? 'Pause' : 'Resume'),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _finishPractice,
-                                icon: const Icon(Icons.stop_rounded),
-                                label: const Text('Finish'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Best result ke liye earphones use karein, taaki guide tone microphone me capture na ho.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _MetricCard(label: 'YOU SANG', value: sung),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MetricCard(
+                          label: 'ACCURACY',
+                          value: _scoringEnabled
+                              ? '${_liveAccuracy.round()}%'
+                              : 'OFF',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _MetricCard(
+                          label: 'CORRECT / MISSED',
+                          value: _scoringEnabled
+                              ? '$_correct / $_missed'
+                              : '-- / --',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _CoachCard(message: _feedback),
+                  const SizedBox(height: 18),
+                  if (!_practising)
+                    FilledButton.icon(
+                      onPressed: _startPractice,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: const Text('Start Song Practice'),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _togglePause,
+                            icon: Icon(
+                              _player.playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                            ),
+                            label: Text(_player.playing ? 'Pause' : 'Resume'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _finishPractice,
+                            icon: const Icon(Icons.stop_rounded),
+                            label: const Text('Finish'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Best result ke liye earphones use karein, taaki guide tone microphone me capture na ho.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -353,7 +384,11 @@ class _HeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
-          colors: [AppColors.brightRed, AppColors.primaryRed, AppColors.darkRed],
+          colors: [
+            AppColors.brightRed,
+            AppColors.primaryRed,
+            AppColors.darkRed,
+          ],
         ),
       ),
       child: Row(
@@ -361,21 +396,44 @@ class _HeroCard extends StatelessWidget {
           Container(
             width: 58,
             height: 58,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
-            child: const Icon(Icons.library_music_rounded, color: Colors.white, size: 30),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Icon(
+              Icons.library_music_rounded,
+              color: Colors.white,
+              size: 30,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(song.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
+                Text(
+                  song.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 const SizedBox(height: 5),
-                Text(practising ? 'Live analysis running' : '${song.scale} • ${song.difficultyLabel}', style: const TextStyle(color: Color(0xFFFFD5D7), fontSize: 12)),
+                Text(
+                  practising
+                      ? 'Live analysis running'
+                      : '${song.scale} • ${song.difficultyLabel}',
+                  style: const TextStyle(
+                    color: Color(0xFFFFD5D7),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
-          if (practising) const Icon(Icons.graphic_eq_rounded, color: Colors.white),
+          if (practising)
+            const Icon(Icons.graphic_eq_rounded, color: Colors.white),
         ],
       ),
     );
@@ -383,33 +441,70 @@ class _HeroCard extends StatelessWidget {
 }
 
 class _TimelineCard extends StatelessWidget {
-  const _TimelineCard({required this.progress, required this.position, required this.duration, required this.target});
+  const _TimelineCard({
+    required this.progress,
+    required this.position,
+    required this.duration,
+    required this.target,
+  });
   final double progress;
   final Duration position;
   final Duration duration;
   final String target;
 
-  String _time(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+  String _time(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Column(
         children: [
-          Row(children: [
-            const Text('Melody timeline', style: TextStyle(fontWeight: FontWeight.w800)),
-            const Spacer(),
-            Text('Target $target', style: const TextStyle(color: AppColors.brightRed, fontWeight: FontWeight.w800)),
-          ]),
+          Row(
+            children: [
+              const Text(
+                'Melody timeline',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              Text(
+                'Target $target',
+                style: const TextStyle(
+                  color: AppColors.brightRed,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(value: progress, minHeight: 9, backgroundColor: AppColors.border),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 9,
+              backgroundColor: AppColors.border,
+            ),
           ),
           const SizedBox(height: 10),
-          Row(children: [Text(_time(position), style: const TextStyle(color: AppColors.textSecondary)), const Spacer(), Text(_time(duration), style: const TextStyle(color: AppColors.textSecondary))]),
+          Row(
+            children: [
+              Text(
+                _time(position),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const Spacer(),
+              Text(
+                _time(duration),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -423,12 +518,34 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-      const SizedBox(height: 8),
-      Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 22, fontWeight: FontWeight.w900)),
-    ]),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 9,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -438,15 +555,29 @@ class _CoachCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(color: AppColors.primaryRed.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.primaryRed.withValues(alpha: 0.35))),
-    child: Row(children: [
-      const Icon(Icons.auto_awesome_rounded, color: AppColors.brightRed),
-      const SizedBox(width: 12),
-      Expanded(child: Text(message, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, height: 1.4))),
-    ]),
+    decoration: BoxDecoration(
+      color: AppColors.primaryRed.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: AppColors.primaryRed.withValues(alpha: 0.35)),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.auto_awesome_rounded, color: AppColors.brightRed),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            message,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
-
 
 class _ScoringModeBanner extends StatelessWidget {
   const _ScoringModeBanner({required this.enabled});
@@ -538,10 +669,7 @@ class _UnscoredResultSheet extends StatelessWidget {
             'without headphones mode me chalayi gayi thi. Accurate result ke '
             'liye headphones connect karke dobara try karein.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              height: 1.5,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, height: 1.5),
           ),
           const SizedBox(height: 22),
           SizedBox(
@@ -563,35 +691,112 @@ class _ResultSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(22, 18, 22, 22 + MediaQuery.paddingOf(context).bottom),
-      decoration: const BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 44, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(99))),
-        const SizedBox(height: 18),
-        const Text('Practice Report', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        Text('${result.overallScore.round()}%', style: const TextStyle(color: AppColors.brightRed, fontSize: 46, fontWeight: FontWeight.w900)),
-        Text('Grade ${result.grade} • confidence ${result.confidenceScore.round()}%', style: const TextStyle(color: AppColors.textSecondary)),
-        const SizedBox(height: 18),
-        Row(children: [
-          Expanded(child: _ResultItem(label: 'Pitch', value: '${result.averageAccuracy.round()}%')),
-          Expanded(child: _ResultItem(label: 'Stability', value: '${result.stabilityScore.round()}%')),
-          Expanded(child: _ResultItem(label: 'Sustain', value: '${result.sustainScore.round()}%')),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: _ResultItem(label: 'Correct', value: '${result.correctNotes}')),
-          Expanded(child: _ResultItem(label: 'Missed', value: '${result.missedNotes}')),
-          Expanded(child: _ResultItem(label: 'Best note', value: result.bestNote)),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: _ResultItem(label: 'Needs work', value: result.weakestNote)),
-          Expanded(child: _ResultItem(label: 'Grade', value: result.grade)),
-        ]),
-        const SizedBox(height: 20),
-        SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))),
-      ]),
+      padding: EdgeInsets.fromLTRB(
+        22,
+        18,
+        22,
+        22 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Practice Report',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${result.overallScore.round()}%',
+            style: const TextStyle(
+              color: AppColors.brightRed,
+              fontSize: 46,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            'Grade ${result.grade} • confidence ${result.confidenceScore.round()}%',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _ResultItem(
+                  label: 'Pitch',
+                  value: '${result.averageAccuracy.round()}%',
+                ),
+              ),
+              Expanded(
+                child: _ResultItem(
+                  label: 'Stability',
+                  value: '${result.stabilityScore.round()}%',
+                ),
+              ),
+              Expanded(
+                child: _ResultItem(
+                  label: 'Sustain',
+                  value: '${result.sustainScore.round()}%',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ResultItem(
+                  label: 'Correct',
+                  value: '${result.correctNotes}',
+                ),
+              ),
+              Expanded(
+                child: _ResultItem(
+                  label: 'Missed',
+                  value: '${result.missedNotes}',
+                ),
+              ),
+              Expanded(
+                child: _ResultItem(label: 'Best note', value: result.bestNote),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ResultItem(
+                  label: 'Needs work',
+                  value: result.weakestNote,
+                ),
+              ),
+              Expanded(
+                child: _ResultItem(label: 'Grade', value: result.grade),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Done'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -605,8 +810,26 @@ class _ResultItem extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 5),
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      decoration: BoxDecoration(color: AppColors.black, borderRadius: BorderRadius.circular(18)),
-      child: Column(children: [Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)), const SizedBox(height: 4), Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10))]),
+      decoration: BoxDecoration(
+        color: AppColors.black,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -1,0 +1,42 @@
+HS MUSIC AI — PHASE 7 MOBILE TEST CHECKLIST
+
+TERMINAL
+1. Extract HS7.zip directly inside Documents or C:\hs7 to keep the path short.
+2. Open PowerShell inside the extracted hs_music_ai folder.
+3. Run:
+   flutter clean
+   flutter pub get
+   flutter run
+
+MOBILE CHECKS
+1. Open Home, scroll down and tap HS MUSIC Community.
+2. Confirm these five tabs are visible:
+   Leaderboard, Challenges, Events, BlueMoon, Competitions.
+3. LEADERBOARD: switch Weekly, Monthly and All time. Then switch All Artists,
+   My Branch and My Course. Confirm the list and your highlighted row display.
+4. CHALLENGES: tap Join on Lesson Duo or another challenge. Confirm it changes
+   to In progress and does not crash.
+5. Open HS MUSIC Learning, complete the matching challenge activity, return to
+   Community > Challenges and confirm progress increases. Claim only when ready.
+6. Close the app completely, reopen it and confirm joined challenge/progress is
+   still saved.
+7. EVENTS: if there is no event, tap Open Stage Hub. Create one active event,
+   return to Community > Events and confirm it appears with correct details.
+8. BLUEMOON: create or use a BlueMoon event in Stage Hub. Confirm the same event
+   appears in the BlueMoon tab without creating a duplicate.
+9. COMPETITIONS: join one competition, then tap Submit entry. Enter a title and
+   optional note. Confirm status changes to Submitted after saving.
+10. Close and reopen the app. Confirm competition status is still Submitted.
+11. Open Artist Score after claiming an eligible community reward. Confirm it is
+   listed once and repeated taps do not add duplicate points.
+12. Quickly open Home, Practice, Progress, Artist, Studios and HS MUSIC Learning
+   to confirm existing sections still work.
+
+PASS CONDITION
+- No red error screen, freeze or crash.
+- All five Community tabs open and text/buttons are readable.
+- Back button works from Community and Stage Hub.
+- Challenge and competition state remains saved after app restart.
+- BlueMoon/Events use the same live Stage Hub records.
+
+After all checks pass, reply: SAB THEEK HAI

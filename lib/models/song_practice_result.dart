@@ -24,12 +24,13 @@ class SongPracticeResult {
   double get completionScore =>
       totalNotes == 0 ? 0.0 : correctNotes / totalNotes * 100.0;
 
-  double get overallScore => (averageAccuracy * 0.55 +
-          stabilityScore * 0.20 +
-          sustainScore * 0.15 +
-          completionScore * 0.10)
-      .clamp(0.0, 100.0)
-      .toDouble();
+  double get overallScore =>
+      (averageAccuracy * 0.55 +
+              stabilityScore * 0.20 +
+              sustainScore * 0.15 +
+              completionScore * 0.10)
+          .clamp(0.0, 100.0)
+          .toDouble();
 
   String get grade {
     final score = overallScore;

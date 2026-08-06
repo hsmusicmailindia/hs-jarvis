@@ -59,16 +59,13 @@ class PitchService {
     final rawNote = data['note']?.toString().trim() ?? '--';
     final octave = _parseOctave(data['octave']);
 
-    final accuracy =
-        ((data['accuracy'] as num?)?.toDouble() ?? 0.0)
-            .clamp(0.0, 100.0)
-            .toDouble();
+    final accuracy = ((data['accuracy'] as num?)?.toDouble() ?? 0.0)
+        .clamp(0.0, 100.0)
+        .toDouble();
 
-    final deviation =
-        (data['pitchDeviation'] as num?)?.toDouble() ?? 0.0;
+    final deviation = (data['pitchDeviation'] as num?)?.toDouble() ?? 0.0;
 
-    final stability =
-        (100.0 - deviation.abs()).clamp(0.0, 100.0).toDouble();
+    final stability = (100.0 - deviation.abs()).clamp(0.0, 100.0).toDouble();
 
     final frequency = _calculateFrequency(
       note: rawNote,
@@ -81,9 +78,7 @@ class PitchService {
     _controller.add(
       PitchData(
         frequency: frequency,
-        note: octave == null || rawNote == '--'
-            ? rawNote
-            : '$rawNote$octave',
+        note: octave == null || rawNote == '--' ? rawNote : '$rawNote$octave',
         accuracy: accuracy,
         stability: stability,
         deviation: deviation,
@@ -143,8 +138,7 @@ class PitchService {
     final midiNote = (adjustedOctave + 1) * 12 + semitone;
     final exactMidiNote = midiNote + (deviationInCents / 100.0);
 
-    final frequency =
-        440.0 * math.pow(2.0, (exactMidiNote - 69.0) / 12.0);
+    final frequency = 440.0 * math.pow(2.0, (exactMidiNote - 69.0) / 12.0);
 
     if (!frequency.isFinite || frequency < 20.0 || frequency > 5000.0) {
       return 0.0;

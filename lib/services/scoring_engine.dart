@@ -98,7 +98,8 @@ class ScoringEngine {
     final scoringEnd = event.end - endGrace;
     if (position < scoringStart || position >= scoringEnd) return;
 
-    if (!detectorAccuracy.isFinite || detectorAccuracy < minimumDetectorAccuracy) {
+    if (!detectorAccuracy.isFinite ||
+        detectorAccuracy < minimumDetectorAccuracy) {
       return;
     }
     if (!stability.isFinite || stability < minimumStability) return;
@@ -113,7 +114,9 @@ class ScoringEngine {
     // octave-detection mistake and should not distort the result.
     if (cents.abs() > 600.0) return;
 
-    _samples.putIfAbsent(segmentIndex, () => <_PitchSample>[]).add(
+    _samples
+        .putIfAbsent(segmentIndex, () => <_PitchSample>[])
+        .add(
           _PitchSample(
             position: position,
             cents: cents,
@@ -128,7 +131,9 @@ class ScoringEngine {
     if (existing != null) return existing;
 
     final event = timeline[index];
-    final samples = List<_PitchSample>.from(_samples[index] ?? const <_PitchSample>[]);
+    final samples = List<_PitchSample>.from(
+      _samples[index] ?? const <_PitchSample>[],
+    );
     final validCount = samples.length;
 
     if (validCount == 0) {
@@ -148,7 +153,8 @@ class ScoringEngine {
       return empty;
     }
 
-    final absCents = samples.map((sample) => sample.cents.abs()).toList()..sort();
+    final absCents = samples.map((sample) => sample.cents.abs()).toList()
+      ..sort();
     final medianAbsCents = _median(absCents);
     final signedCents = samples.map((sample) => sample.cents).toList()..sort();
     final medianCents = _median(signedCents);
@@ -166,11 +172,12 @@ class ScoringEngine {
         .length;
     final correctRatio = correctCount / validCount;
 
-    final detectorStability = samples
-            .fold<double>(0.0, (sum, sample) => sum + sample.stability) /
+    final detectorStability =
+        samples.fold<double>(0.0, (sum, sample) => sum + sample.stability) /
         validCount;
     final centsMean = signedCents.reduce((a, b) => a + b) / validCount;
-    final centsVariance = signedCents.fold<double>(
+    final centsVariance =
+        signedCents.fold<double>(
           0.0,
           (sum, value) => sum + math.pow(value - centsMean, 2).toDouble(),
         ) /
@@ -179,10 +186,9 @@ class ScoringEngine {
     final pitchStability = (100.0 - centsSpread * 1.35)
         .clamp(0.0, 100.0)
         .toDouble();
-    final stabilityScore =
-        (detectorStability * 0.45 + pitchStability * 0.55)
-            .clamp(0.0, 100.0)
-            .toDouble();
+    final stabilityScore = (detectorStability * 0.45 + pitchStability * 0.55)
+        .clamp(0.0, 100.0)
+        .toDouble();
 
     // Count occupied 100 ms buckets instead of raw callback count. This keeps
     // sustain scoring fair across phones that emit pitch frames at different rates.
@@ -195,28 +201,32 @@ class ScoringEngine {
     );
     final expectedBuckets = math.max(1, (scoringWindowMs / bucketMs).ceil());
     final occupiedBuckets = samples
-        .map((sample) =>
-            (sample.position.inMilliseconds - scoringStart.inMilliseconds) ~/
-            bucketMs)
+        .map(
+          (sample) =>
+              (sample.position.inMilliseconds - scoringStart.inMilliseconds) ~/
+              bucketMs,
+        )
         .where((bucket) => bucket >= 0 && bucket < expectedBuckets)
         .toSet()
         .length;
     final sustainRatio = (occupiedBuckets / expectedBuckets).clamp(0.0, 1.0);
     final sustainScore = sustainRatio * 100.0;
 
-    final averageDetectorAccuracy = samples.fold<double>(
+    final averageDetectorAccuracy =
+        samples.fold<double>(
           0.0,
           (sum, sample) => sum + sample.detectorAccuracy,
         ) /
         validCount;
     final sampleConfidence = (validCount / 8.0).clamp(0.0, 1.0);
-    final confidence = (averageDetectorAccuracy * 0.65 +
-            sampleConfidence * 100.0 * 0.35)
-        .clamp(0.0, 100.0)
-        .toDouble();
+    final confidence =
+        (averageDetectorAccuracy * 0.65 + sampleConfidence * 100.0 * 0.35)
+            .clamp(0.0, 100.0)
+            .toDouble();
 
     final minimumSamples = math.max(4, (expectedBuckets * 0.20).ceil());
-    final isCorrect = validCount >= minimumSamples &&
+    final isCorrect =
+        validCount >= minimumSamples &&
         correctRatio >= minimumCorrectRatio &&
         sustainRatio >= minimumSustainRatio;
 
@@ -248,18 +258,9 @@ class ScoringEngine {
       scores,
       (score) => score.pitchAccuracy,
     );
-    final stability = _weightedAverage(
-      scores,
-      (score) => score.stabilityScore,
-    );
-    final sustain = _weightedAverage(
-      scores,
-      (score) => score.sustainScore,
-    );
-    final confidence = _weightedAverage(
-      scores,
-      (score) => score.confidence,
-    );
+    final stability = _weightedAverage(scores, (score) => score.stabilityScore);
+    final sustain = _weightedAverage(scores, (score) => score.sustainScore);
+    final confidence = _weightedAverage(scores, (score) => score.confidence);
 
     final ranked = scores.where((score) => score.validSamples > 0).toList()
       ..sort((a, b) => b.overallScore.compareTo(a.overallScore));

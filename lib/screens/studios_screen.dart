@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'ai_music_studio_screen.dart';
+import 'guitar_ai_screen.dart';
+import 'piano_ai_screen.dart';
+import 'recording_studio_screen.dart';
+import 'rhythm_studio_screen.dart';
 import 'vocal_ai_screen.dart';
 import 'song_library_screen.dart';
+import 'tanpura_studio_screen.dart';
+import 'voice_assessment_screen.dart';
+import 'voice_coach_screen.dart';
+
 class StudiosScreen extends StatelessWidget {
   const StudiosScreen({super.key});
 
@@ -20,6 +29,42 @@ class StudiosScreen extends StatelessWidget {
       badge: 'POPULAR',
     ),
     _StudioData(
+      title: 'AI Music Studio',
+      subtitle: 'Compose and create playable musical arrangements',
+      icon: Icons.auto_awesome_rounded,
+      features: [
+        'Original Ideas',
+        'Cover Practice',
+        'Playable Preview',
+        'Smart Arrangement',
+      ],
+      badge: 'NEW',
+    ),
+    _StudioData(
+      title: 'Voice DNA',
+      subtitle: 'Discover your natural range, stability and voice type',
+      icon: Icons.fingerprint_rounded,
+      features: [
+        'Voice Range',
+        'Voice Type',
+        'Pitch Stability',
+        'Personal Focus',
+      ],
+      badge: 'NEW',
+    ),
+    _StudioData(
+      title: 'AI Singing Coach',
+      subtitle: 'Personal 7-day vocal plans with guided daily sessions',
+      icon: Icons.auto_awesome_rounded,
+      features: [
+        'Adaptive Focus',
+        'Daily Exercises',
+        'Weekly Plan',
+        'Performance Trends',
+      ],
+      badge: 'PRO',
+    ),
+    _StudioData(
       title: 'Song Practice',
       subtitle: 'Guided melody playback with live pitch scoring',
       icon: Icons.graphic_eq_rounded,
@@ -34,12 +79,8 @@ class StudiosScreen extends StatelessWidget {
       title: 'Tanpura Studio',
       subtitle: 'Digital tanpura with scale and pitch controls',
       icon: Icons.multitrack_audio_rounded,
-      features: [
-        'Sa–Pa',
-        'Sa–Ma',
-        'Custom Scale',
-        'Fine Tuning',
-      ],
+      features: ['Sa–Pa', 'Sa–Ma', 'Custom Scale', 'Fine Tuning'],
+      badge: 'NEW',
     ),
     _StudioData(
       title: 'Rhythm Studio',
@@ -51,17 +92,14 @@ class StudiosScreen extends StatelessWidget {
         'BPM Control',
         'Clap Trainer',
       ],
+      badge: 'NEW',
     ),
     _StudioData(
       title: 'Guitar AI',
       subtitle: 'Tuning, chord recognition and smart practice',
       icon: Icons.music_note_rounded,
-      features: [
-        'Smart Tuner',
-        'Chord Trainer',
-        'Strumming',
-        'Song Practice',
-      ],
+      features: ['Smart Tuner', 'Chord Trainer', 'Strumming', 'Song Practice'],
+      badge: 'NEW',
     ),
     _StudioData(
       title: 'Piano AI',
@@ -73,18 +111,26 @@ class StudiosScreen extends StatelessWidget {
         'Fingering',
         'Sight Reading',
       ],
+      badge: 'NEW',
     ),
     _StudioData(
-      title: 'AI Music Studio',
-      subtitle: 'Compose, record and create musical arrangements',
-      icon: Icons.auto_awesome_rounded,
+      title: 'Recording Studio',
+      subtitle: 'Record, layer and mix real voice and instruments',
+      icon: Icons.mic_rounded,
       features: [
-        'Composition',
-        'Accompaniment',
-        'Recording',
-        'Arrangement',
+        '8 Audio Tracks',
+        'Loop Recording',
+        'Mixer Controls',
+        'WAV Mixdown',
       ],
-      badge: 'COMING NEXT',
+      badge: 'NEW',
+    ),
+    _StudioData(
+      title: 'Studio Export',
+      subtitle: 'Save and share your finished recording projects',
+      icon: Icons.save_rounded,
+      features: ['WAV Master', 'MP3 256 kbps', 'Phone Share', 'Project Backup'],
+      badge: 'NEW',
     ),
   ];
 
@@ -93,9 +139,7 @@ class StudiosScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: _StudiosBackground(),
-          ),
+          const Positioned.fill(child: _StudiosBackground()),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -112,36 +156,31 @@ class StudiosScreen extends StatelessWidget {
                         40,
                       ),
                       sliver: SliverList(
-                        delegate: SliverChildListDelegate(
-                          [
-                            const _StudiosHeader(),
-                            const SizedBox(height: 34),
-                            const _FeaturedStudioCard(),
-                            const SizedBox(height: 34),
-                            const Text(
-                              'Explore all studios',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                              ),
+                        delegate: SliverChildListDelegate([
+                          const _StudiosHeader(),
+                          const SizedBox(height: 34),
+                          const _FeaturedStudioCard(),
+                          const SizedBox(height: 34),
+                          const Text(
+                            'Explore all studios',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
                             ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Choose a studio and begin your AI-powered music journey.',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                                height: 1.5,
-                              ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Choose a studio and begin your AI-powered music journey.',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                              height: 1.5,
                             ),
-                            const SizedBox(height: 20),
-                            _StudiosGrid(
-                              studios: _studios,
-                              isDesktop: isDesktop,
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 20),
+                          _StudiosGrid(studios: _studios, isDesktop: isDesktop),
+                        ]),
                       ),
                     ),
                   ],
@@ -246,7 +285,7 @@ class _FeaturedStudioCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     const Text(
-                      'Vocal AI — Sur Check',
+                      'AI Music Studio Creator',
                       style: TextStyle(
                         color: AppColors.white,
                         fontSize: 28,
@@ -256,7 +295,7 @@ class _FeaturedStudioCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Detect notes, pitch accuracy and voice stability.',
+                      'Turn an original idea or cover into a playable arrangement.',
                       style: TextStyle(
                         color: Color(0xFFFFD5D7),
                         fontSize: 13,
@@ -266,20 +305,20 @@ class _FeaturedStudioCard extends StatelessWidget {
                     const SizedBox(height: 22),
                     FilledButton.icon(
                       onPressed: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const VocalAiScreen(),
-    ),
-  );
-},
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AiMusicStudioScreen(),
+                          ),
+                        );
+                      },
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.white,
                         foregroundColor: AppColors.black,
                         minimumSize: const Size(165, 50),
                       ),
-                      icon: const Icon(Icons.mic_rounded),
-                      label: const Text('Open Vocal AI'),
+                      icon: const Icon(Icons.auto_awesome_rounded),
+                      label: const Text('Open AI Creator'),
                     ),
                   ],
                 ),
@@ -288,7 +327,7 @@ class _FeaturedStudioCard extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.only(left: 24),
                   child: Icon(
-                    Icons.graphic_eq_rounded,
+                    Icons.library_music_rounded,
                     size: 110,
                     color: AppColors.white,
                   ),
@@ -302,10 +341,7 @@ class _FeaturedStudioCard extends StatelessWidget {
 }
 
 class _StudiosGrid extends StatelessWidget {
-  const _StudiosGrid({
-    required this.studios,
-    required this.isDesktop,
-  });
+  const _StudiosGrid({required this.studios, required this.isDesktop});
 
   final List<_StudioData> studios;
   final bool isDesktop;
@@ -336,9 +372,7 @@ class _StudiosGrid extends StatelessWidget {
 }
 
 class _StudioCard extends StatelessWidget {
-  const _StudioCard({
-    required this.data,
-  });
+  const _StudioCard({required this.data});
 
   final _StudioData data;
 
@@ -346,22 +380,73 @@ class _StudioCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-  if (data.title == 'Vocal AI') {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const VocalAiScreen(),
-      ),
-    );
-  } else if (data.title == 'Song Practice') {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SongLibraryScreen(),
-      ),
-    );
-  }
-},
+        if (data.title == 'Vocal AI') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const VocalAiScreen()),
+          );
+        } else if (data.title == 'Voice DNA') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const VoiceAssessmentScreen(),
+            ),
+          );
+        } else if (data.title == 'AI Singing Coach') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const VoiceCoachScreen()),
+          );
+        } else if (data.title == 'Song Practice') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const SongLibraryScreen()),
+          );
+        } else if (data.title == 'AI Music Studio') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AiMusicStudioScreen(),
+            ),
+          );
+        } else if (data.title == 'Tanpura Studio') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const TanpuraStudioScreen(),
+            ),
+          );
+        } else if (data.title == 'Rhythm Studio') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const RhythmStudioScreen()),
+          );
+        } else if (data.title == 'Guitar AI') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const GuitarAiScreen()),
+          );
+        } else if (data.title == 'Piano AI') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const PianoAiScreen()),
+          );
+        } else if (data.title == 'Recording Studio') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const RecordingStudioScreen(),
+            ),
+          );
+        } else if (data.title == 'Studio Export') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const RecordingStudioScreen(initialTab: 3),
+            ),
+          );
+        }
+      },
       borderRadius: BorderRadius.circular(26),
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -382,10 +467,7 @@ class _StudioCard extends StatelessWidget {
                     color: AppColors.primaryRed.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(17),
                   ),
-                  child: Icon(
-                    data.icon,
-                    color: AppColors.brightRed,
-                  ),
+                  child: Icon(data.icon, color: AppColors.brightRed),
                 ),
                 const Spacer(),
                 if (data.badge != null)
@@ -432,39 +514,39 @@ class _StudioCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Flexible(
-  child: SingleChildScrollView(
-    physics: const NeverScrollableScrollPhysics(),
-    child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: data.features
-                    .map(
-                      (feature) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.check_circle_rounded,
-                              size: 14,
-                              color: AppColors.brightRed,
-                            ),
-                            const SizedBox(width: 7),
-                            Expanded(
-                              child: Text(
-                                feature,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 10,
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: data.features
+                      .map(
+                        (feature) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                size: 14,
+                                color: AppColors.brightRed,
+                              ),
+                              const SizedBox(width: 7),
+                              Expanded(
+                                child: Text(
+                                  feature,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    )
-                                        .toList(),
+                      )
+                      .toList(),
+                ),
               ),
             ),
-          ),
             const Row(
               children: [
                 Text(
@@ -498,18 +580,12 @@ class _StudiosBackground extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF090909),
-            AppColors.black,
-            Color(0xFF020202),
-          ],
+          colors: [Color(0xFF090909), AppColors.black, Color(0xFF020202)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      child: CustomPaint(
-        painter: _StudiosGlowPainter(),
-      ),
+      child: CustomPaint(painter: _StudiosGlowPainter()),
     );
   }
 }
@@ -518,17 +594,18 @@ class _StudiosGlowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          AppColors.primaryRed.withValues(alpha: 0.12),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: Offset(size.width * 0.85, size.height * 0.08),
-          radius: size.width * 0.7,
-        ),
-      );
+      ..shader =
+          RadialGradient(
+            colors: [
+              AppColors.primaryRed.withValues(alpha: 0.12),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCircle(
+              center: Offset(size.width * 0.85, size.height * 0.08),
+              radius: size.width * 0.7,
+            ),
+          );
 
     canvas.drawCircle(
       Offset(size.width * 0.85, size.height * 0.08),

@@ -37,7 +37,11 @@ class SongCard extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 32),
+                child: const Icon(
+                  Icons.graphic_eq_rounded,
+                  color: Colors.white,
+                  size: 32,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -76,18 +80,30 @@ class SongCard extends StatelessWidget {
                     const SizedBox(height: 9),
                     Row(
                       children: [
-                        _Meta(icon: Icons.music_note_rounded, label: song.scale),
+                        _Meta(
+                          icon: Icons.music_note_rounded,
+                          label: song.scale,
+                        ),
                         const SizedBox(width: 12),
-                        _Meta(icon: Icons.speed_rounded, label: '${song.bpm} BPM'),
+                        _Meta(
+                          icon: Icons.speed_rounded,
+                          label: '${song.bpm} BPM',
+                        ),
                         const SizedBox(width: 12),
-                        _Meta(icon: Icons.schedule_rounded, label: song.durationLabel),
+                        _Meta(
+                          icon: Icons.schedule_rounded,
+                          label: song.durationLabel,
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),
@@ -114,7 +130,10 @@ class _Meta extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 9),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 9,
+              ),
             ),
           ),
         ],

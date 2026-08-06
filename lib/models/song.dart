@@ -26,10 +26,10 @@ class PracticeSong {
   final List<String> focusAreas;
 
   String get difficultyLabel => switch (difficulty) {
-        SongDifficulty.beginner => 'Beginner',
-        SongDifficulty.intermediate => 'Intermediate',
-        SongDifficulty.advanced => 'Advanced',
-      };
+    SongDifficulty.beginner => 'Beginner',
+    SongDifficulty.intermediate => 'Intermediate',
+    SongDifficulty.advanced => 'Advanced',
+  };
 
   String get durationLabel {
     final minutes = duration.inMinutes;

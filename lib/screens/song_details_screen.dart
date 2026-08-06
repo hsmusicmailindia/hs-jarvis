@@ -33,7 +33,11 @@ class SongDetailsScreen extends StatelessWidget {
                   const Positioned(
                     right: -18,
                     bottom: -26,
-                    child: Icon(Icons.graphic_eq_rounded, size: 190, color: Color(0x30FFFFFF)),
+                    child: Icon(
+                      Icons.graphic_eq_rounded,
+                      size: 190,
+                      color: Color(0x30FFFFFF),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(24),
@@ -53,7 +57,10 @@ class SongDetailsScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(song.subtitle, style: const TextStyle(color: Color(0xFFDADADA))),
+                        Text(
+                          song.subtitle,
+                          style: const TextStyle(color: Color(0xFFDADADA)),
+                        ),
                       ],
                     ),
                   ),
@@ -63,28 +70,68 @@ class SongDetailsScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Row(
               children: [
-                Expanded(child: _Stat(icon: Icons.music_note_rounded, label: 'Scale', value: song.scale)),
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.music_note_rounded,
+                    label: 'Scale',
+                    value: song.scale,
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _Stat(icon: Icons.speed_rounded, label: 'Tempo', value: '${song.bpm} BPM')),
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.speed_rounded,
+                    label: 'Tempo',
+                    value: '${song.bpm} BPM',
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _Stat(icon: Icons.schedule_rounded, label: 'Duration', value: song.durationLabel)),
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.schedule_rounded,
+                    label: 'Duration',
+                    value: song.durationLabel,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 22),
-            const Text('About this exercise', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const Text(
+              'About this exercise',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 8),
-            Text(song.description, style: const TextStyle(color: AppColors.textSecondary, height: 1.55)),
+            Text(
+              song.description,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                height: 1.55,
+              ),
+            ),
             const SizedBox(height: 22),
-            const Text('Training focus', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const Text(
+              'Training focus',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 10),
             ...song.focusAreas.map(
               (focus) => Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 19),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: AppColors.success,
+                      size: 19,
+                    ),
                     const SizedBox(width: 9),
-                    Text(focus, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                    Text(
+                      focus,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -105,7 +152,10 @@ class SongDetailsScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Best scoring ke liye earphones use karein aur phone ko mouth se 20–30 cm door rakhein.',
-                      style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -115,7 +165,9 @@ class SongDetailsScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => SongPracticeScreen(song: song)),
+                MaterialPageRoute(
+                  builder: (_) => SongPracticeScreen(song: song),
+                ),
               ),
               icon: const Icon(Icons.play_arrow_rounded),
               label: const Text('Start Practice'),
@@ -147,9 +199,16 @@ class _Stat extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.brightRed, size: 20),
           const SizedBox(height: 6),
-          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9)),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 9),
+          ),
           const SizedBox(height: 3),
-          Text(value, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+          ),
         ],
       ),
     );

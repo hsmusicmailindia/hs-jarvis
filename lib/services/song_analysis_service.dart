@@ -34,14 +34,46 @@ class SongNoteAttempt {
 class SongAnalysisService {
   /// Matches the bundled 16-second C-major sargam guide track.
   static const List<SongNoteEvent> timeline = <SongNoteEvent>[
-    SongNoteEvent(note: 'C4', start: Duration(seconds: 0), end: Duration(seconds: 2)),
-    SongNoteEvent(note: 'D4', start: Duration(seconds: 2), end: Duration(seconds: 4)),
-    SongNoteEvent(note: 'E4', start: Duration(seconds: 4), end: Duration(seconds: 6)),
-    SongNoteEvent(note: 'F4', start: Duration(seconds: 6), end: Duration(seconds: 8)),
-    SongNoteEvent(note: 'G4', start: Duration(seconds: 8), end: Duration(seconds: 10)),
-    SongNoteEvent(note: 'A4', start: Duration(seconds: 10), end: Duration(seconds: 12)),
-    SongNoteEvent(note: 'B4', start: Duration(seconds: 12), end: Duration(seconds: 14)),
-    SongNoteEvent(note: 'C5', start: Duration(seconds: 14), end: Duration(seconds: 16)),
+    SongNoteEvent(
+      note: 'C4',
+      start: Duration(seconds: 0),
+      end: Duration(seconds: 2),
+    ),
+    SongNoteEvent(
+      note: 'D4',
+      start: Duration(seconds: 2),
+      end: Duration(seconds: 4),
+    ),
+    SongNoteEvent(
+      note: 'E4',
+      start: Duration(seconds: 4),
+      end: Duration(seconds: 6),
+    ),
+    SongNoteEvent(
+      note: 'F4',
+      start: Duration(seconds: 6),
+      end: Duration(seconds: 8),
+    ),
+    SongNoteEvent(
+      note: 'G4',
+      start: Duration(seconds: 8),
+      end: Duration(seconds: 10),
+    ),
+    SongNoteEvent(
+      note: 'A4',
+      start: Duration(seconds: 10),
+      end: Duration(seconds: 12),
+    ),
+    SongNoteEvent(
+      note: 'B4',
+      start: Duration(seconds: 12),
+      end: Duration(seconds: 14),
+    ),
+    SongNoteEvent(
+      note: 'C5',
+      start: Duration(seconds: 14),
+      end: Duration(seconds: 16),
+    ),
   ];
 
   static const double correctToleranceCents = 35.0;
@@ -91,15 +123,13 @@ class SongAnalysisService {
     return (100.0 - (cents / 100.0 * 100.0)).clamp(0.0, 100.0).toDouble();
   }
 
-  bool isCorrect({
-    required double sungFrequency,
-    required String targetNote,
-  }) {
+  bool isCorrect({required double sungFrequency, required String targetNote}) {
     if (!sungFrequency.isFinite || sungFrequency <= 0) return false;
     return centsDifference(
-      sungFrequency: sungFrequency,
-      targetNote: targetNote,
-    ).abs() <= correctToleranceCents;
+          sungFrequency: sungFrequency,
+          targetNote: targetNote,
+        ).abs() <=
+        correctToleranceCents;
   }
 
   double frequencyForNote(String note) {
@@ -137,9 +167,7 @@ class SongAnalysisService {
     return 440.0 * math.pow(2.0, (midi - 69.0) / 12.0).toDouble();
   }
 
-  SongPracticeResult buildResult({
-    required int totalNotes,
-  }) {
+  SongPracticeResult buildResult({required int totalNotes}) {
     final safeTotal = totalNotes < 0 ? 0 : totalNotes;
     final correct = _attempts
         .where((item) => item.isCorrect)
@@ -150,11 +178,13 @@ class SongAnalysisService {
     final average = _attempts.isEmpty
         ? 0.0
         : _attempts.fold<double>(0.0, (sum, item) => sum + item.accuracy) /
-            _attempts.length;
+              _attempts.length;
 
     final byTarget = <String, List<SongNoteAttempt>>{};
     for (final attempt in _attempts) {
-      byTarget.putIfAbsent(attempt.targetNote, () => <SongNoteAttempt>[]).add(attempt);
+      byTarget
+          .putIfAbsent(attempt.targetNote, () => <SongNoteAttempt>[])
+          .add(attempt);
     }
 
     var best = '--';
@@ -163,10 +193,8 @@ class SongAnalysisService {
     var weakScore = 101.0;
 
     for (final entry in byTarget.entries) {
-      final score = entry.value.fold<double>(
-            0.0,
-            (sum, item) => sum + item.accuracy,
-          ) /
+      final score =
+          entry.value.fold<double>(0.0, (sum, item) => sum + item.accuracy) /
           entry.value.length;
       if (score > bestScore) {
         bestScore = score;

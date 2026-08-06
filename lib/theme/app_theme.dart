@@ -98,17 +98,11 @@ class AppTheme {
           backgroundColor: AppColors.primaryRed,
           foregroundColor: AppColors.white,
           minimumSize: const Size(0, 54),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 16,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
 
@@ -117,10 +111,7 @@ class AppTheme {
           foregroundColor: AppColors.textPrimary,
           minimumSize: const Size(0, 54),
           side: const BorderSide(color: AppColors.border),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 16,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
